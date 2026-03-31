@@ -2,7 +2,7 @@
 
 A beautiful, self-hosted dashboard that visualises your git activity across all local repositories — commits, lines of code, streaks, coding patterns, and more.
 
-![dashboard preview](https://placehold.co/1200x600/0d1117/58a6ff?text=Git+Stats+Dashboard)
+![dashboard preview](assets/preview.png)
 
 ## Features
 
@@ -22,7 +22,7 @@ A beautiful, self-hosted dashboard that visualises your git activity across all 
 ### 1. Clone & install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/git-stats-dashboard.git
+git clone https://github.com/tjena007/git-stats-dashboard.git
 cd git-stats-dashboard
 npm install
 ```
