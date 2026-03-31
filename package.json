@@ -1,0 +1,13 @@
+{
+  "name": "git-stats-dashboard",
+  "version": "1.0.0",
+  "description": "A local git contribution dashboard — visualise commits, lines, streaks and coding patterns across all your repos.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node setup.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

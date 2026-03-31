@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git Stats Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <h1>&#x1F4CA; Git Stats</h1>
+        <span class="subtitle" id="dateRange"></span>
+      </div>
+      <div class="header-right">
+        <div class="filter-group" id="periodFilter">
+          <button data-period="1w">1W</button>
+          <button data-period="2w">2W</button>
+          <button data-period="1m" class="active">1M</button>
+          <button data-period="3m">3M</button>
+          <button data-period="6m">6M</button>
+          <button data-period="1y">1Y</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span>Scanning repositories...</span>
+    </div>
+
+    <div class="dashboard" id="dashboard" style="display:none">
+
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="card stat-card">
+          <div class="stat-icon">&#x1F4DD;</div>
+          <div class="stat-value" id="totalCommits">0</div>
+          <div class="stat-label">Commits</div>
+        </div>
+        <div class="card stat-card green">
+          <div class="stat-icon">&#x2795;</div>
+          <div class="stat-value" id="totalAdded">0</div>
+          <div class="stat-label">Lines Added</div>
+        </div>
+        <div class="card stat-card red">
+          <div class="stat-icon">&#x2796;</div>
+          <div class="stat-value" id="totalRemoved">0</div>
+          <div class="stat-label">Lines Removed</div>
+        </div>
+        <div class="card stat-card blue">
+          <div class="stat-icon">&#x1F4C8;</div>
+          <div class="stat-value" id="netLines">0</div>
+          <div class="stat-label">Net Lines</div>
+        </div>
+        <div class="card stat-card purple">
+          <div class="stat-icon">&#x1F4C1;</div>
+          <div class="stat-value" id="totalFiles">0</div>
+          <div class="stat-label">Files Changed</div>
+        </div>
+        <div class="card stat-card orange">
+          <div class="stat-icon">&#x1F4E6;</div>
+          <div class="stat-value" id="totalRepos">0</div>
+          <div class="stat-label">Active Repos</div>
+        </div>
+      </div>
+
+      <!-- Streak & Insights Row -->
+      <div class="insights-row">
+        <div class="card insight-card">
+          <div class="insight-big" id="currentStreak">0</div>
+          <div class="insight-label">&#x1F525; Current Streak (days)</div>
+        </div>
+        <div class="card insight-card">
+          <div class="insight-big" id="longestStreak">0</div>
+          <div class="insight-label">&#x1F3C6; Longest Streak (days)</div>
+        </div>
+        <div class="card insight-card">
+          <div class="insight-big" id="avgCommits">0</div>
+          <div class="insight-label">&#x26A1; Avg Commits / Day</div>
+        </div>
+        <div class="card insight-card">
+          <div class="insight-big" id="mostProductiveDay">-</div>
+          <div class="insight-label">&#x1F4C5; Most Productive Day</div>
+        </div>
+        <div class="card insight-card">
+          <div class="insight-big" id="activeDays">0</div>
+          <div class="insight-label">&#x2705; Active Days</div>
+        </div>
+      </div>
+
+      <!-- Contribution Heatmap -->
+      <div class="card">
+        <h3>Contribution Heatmap</h3>
+        <div class="heatmap-container" id="heatmapContainer"></div>
+        <div class="heatmap-legend">
+          <span>Less</span>
+          <div class="heatmap-swatch" style="background:#161b22"></div>
+          <div class="heatmap-swatch" style="background:#0e4429"></div>
+          <div class="heatmap-swatch" style="background:#006d32"></div>
+          <div class="heatmap-swatch" style="background:#26a641"></div>
+          <div class="heatmap-swatch" style="background:#39d353"></div>
+          <span>More</span>
+        </div>
+      </div>
+
+      <!-- Charts Row 1 -->
+      <div class="charts-row">
+        <div class="card chart-card wide">
+          <h3>Commit Activity</h3>
+          <canvas id="timelineChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h3>Lines by Language</h3>
+          <canvas id="langChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Charts Row 2 -->
+      <div class="charts-row">
+        <div class="card chart-card wide">
+          <h3>Lines Over Time</h3>
+          <canvas id="linesChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h3>Coding Patterns</h3>
+          <div class="patterns-heatmap" id="patternsHeatmap"></div>
+        </div>
+      </div>
+
+      <!-- Charts Row 3 -->
+      <div class="charts-row equal">
+        <div class="card chart-card">
+          <h3>Commits by Account</h3>
+          <canvas id="accountChart"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h3>Lines by Repository (Top 8)</h3>
+          <canvas id="repoPieChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Repo Breakdown Table -->
+      <div class="card">
+        <h3>Repository Breakdown</h3>
+        <div class="table-wrap">
+          <table id="repoTable">
+            <thead>
+              <tr>
+                <th>Repository</th>
+                <th class="num">Commits</th>
+                <th class="num added">Added</th>
+                <th class="num removed">Removed</th>
+                <th class="num">Net</th>
+                <th class="num">Files</th>
+                <th>Activity</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="charts-row equal">
+        <div class="card">
+          <h3>Language Breakdown</h3>
+          <div class="table-wrap">
+            <table id="langTable">
+              <thead>
+                <tr>
+                  <th>Extension</th>
+                  <th class="num added">Added</th>
+                  <th class="num removed">Removed</th>
+                  <th class="num">Net</th>
+                  <th class="num">Files</th>
+                  <th>Share</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Commits</h3>
+          <div class="commit-feed" id="commitFeed"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="heatmap-tooltip" id="heatmapTooltip"></div>
+  <script src="app.js"></script>
+</body>
+</html>
